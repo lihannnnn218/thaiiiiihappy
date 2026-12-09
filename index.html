@@ -250,6 +250,33 @@
       { title: "小費習慣", text: "按摩、行李、床頭或餐廳可視服務給 ฿20–100 紙鈔（ 避免給零錢硬幣 ）。" }
     ];
 
+    const INITIAL_EMERGENCY = {
+      contacts: [
+        { name: "在臺緊急聯絡人（待填寫）", relation: "家屬／親友", phone: "待確認", lineOrNote: "台灣本地聯絡窗口" }
+      ],
+      hotlines: [
+        { label: "外交部旅外國人急難救助專線（ 泰國 ）", value: "00800-0885-0885（ 免付費專線，自泰國撥打 ）" },
+        { label: "駐泰國台北經濟文化辦事處急難救助", value: "+66-81-666-4006" },
+        { label: "泰國觀光警察／報警／救護", value: "觀光警察 1155｜報警 191｜救護 1669" }
+      ],
+      notes: "護照影本、TDAC 確認畫面與飯店地址建議各自截圖留存於手機離線相簿。"
+    };
+
+    const INITIAL_ESIM = {
+      provider: "KKday dtac 4G/5G（ 泰國原生線路 ）",
+      planSpec: "10 天高速無限流量吃到飽",
+      installTiming: "出發前於台灣連 Wi-Fi 掃碼加入 eSIM；若尚未連上泰國基地台顯示啟用中屬正常，勿刪除，落地後再重新開啟數據。",
+      perDeviceNote: "攜帶護照正本至 dtac 線下商店完成實名登記後，即可開通撥打電話和發送簡訊功能。"
+    };
+      
+    const INITIAL_INSURANCE = {
+      companyAndPlan: "待確認",
+      coveragePeriod: "2026/12/23 07:00 – 2026/12/28 07:00（ 5 天 ）",
+      keyHighlights: "意外身故/失能、意外醫療、海外突發疾病（ 留意是否含法定傳染病、門診/急診額度 ）與旅行不便險。",
+      policyAndHotline: "保單號碼：待填寫｜海外急難救助專線：待填寫"
+    };
+    
+
     // 獨立景點百科資料 ( 17個核心地點，可跨日關聯 )
     const ENCYCLOPEDIA_DATA = [
       {
@@ -1565,6 +1592,36 @@
           return INITIAL_FLIGHTS;
         }
       });
+
+      // 緊急聯絡資訊
+      const [emergencyInfo, setEmergencyInfo] = useState(() => {
+        try {
+          const saved = localStorage.getItem("thai_rpg_emergency_v1");
+          return saved ? JSON.parse(saved) : INITIAL_EMERGENCY;
+        } catch (e) {
+          return INITIAL_EMERGENCY;
+        }
+      });
+
+      // eSIM 資訊
+      const [esimInfo, setEsimInfo] = useState(() => {
+        try {
+          const saved = localStorage.getItem("thai_rpg_esim_v1");
+          return saved ? JSON.parse(saved) : INITIAL_ESIM;
+        } catch (e) {
+          return INITIAL_ESIM;
+        }
+      });
+
+      // 保險資訊
+      const [insuranceInfo, setInsuranceInfo] = useState(() => {
+        try {
+          const saved = localStorage.getItem("thai_rpg_insurance_v1");
+          return saved ? JSON.parse(saved) : INITIAL_INSURANCE;
+        } catch (e) {
+          return INITIAL_INSURANCE;
+        }
+      });
       
       // 展開狀態與彈窗狀態
       const [expandedItemId, setExpandedItemId] = useState(null);
@@ -1572,6 +1629,12 @@
       const [isAddingNew, setIsAddingNew] = useState(false);
       const [unlockedLocks, setUnlockedLocks] = useState({});
       const [toastMsg, setToastMsg] = useState(null);
+      const [emergencyExpanded, setEmergencyExpanded] = useState(true);
+      const [editingEmergency, setEditingEmergency] = useState(false);
+      const [esimExpanded, setEsimExpanded] = useState(true);
+      const [editingEsim, setEditingEsim] = useState(false);
+      const [insuranceExpanded, setInsuranceExpanded] = useState(true);
+      const [editingInsurance, setEditingInsurance] = useState(false);
 
       // 地圖狀態
       const [mapMode, setMapMode] = useState("pixel");
@@ -1639,6 +1702,24 @@
           localStorage.setItem("thai_rpg_selected_day_v1", String(selectedDay));
         } catch (e) {}
       }, [selectedDay]);
+
+      useEffect(() => {
+        try {
+          localStorage.setItem("thai_rpg_emergency_v1", JSON.stringify(emergencyInfo));
+        } catch (e) {}
+      }, [emergencyInfo]);
+
+      useEffect(() => {
+        try {
+          localStorage.setItem("thai_rpg_esim_v1", JSON.stringify(esimInfo));
+        } catch (e) {}
+      }, [esimInfo]);
+
+      useEffect(() => {
+        try {
+          localStorage.setItem("thai_rpg_insurance_v1", JSON.stringify(insuranceInfo));
+        } catch (e) {}
+      }, [insuranceInfo]);
 
       // 離線旅誌快照狀態（存於 localStorage）
       const [offlineMeta, setOfflineMeta] = useState(() => {
@@ -2854,6 +2935,204 @@
                     </div>
                   )}
                 </section>
+
+                {/* 2-A. 緊急聯絡資訊卡 */}
+                <section className="rpg-box overflow-hidden">
+                  <div
+                    onClick={() => setEmergencyExpanded(!emergencyExpanded)}
+                    className="bg-red-800 text-white p-3 flex items-center justify-between cursor-pointer border-b-2 border-[#0F172A]"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="text-xl">🚨</span>
+                      <div>
+                        <div className="text-[10px] text-red-100 font-bold">旅程資訊 · 緊急聯絡與救援專線（點擊展開/收合）</div>
+                        <h2 className="text-sm font-black">緊急聯絡資訊</h2>
+                      </div>
+                    </div>
+                    <span className="font-bold text-sm">{emergencyExpanded ? "▲" : "▼"}</span>
+                  </div>
+
+                  {emergencyExpanded && (
+                    <div className="p-3.5 space-y-2.5 text-xs">
+                      <div className="bg-red-50 border border-red-300 p-2.5 space-y-1 text-slate-800">
+                        <div className="font-bold text-red-900">📞 泰國與旅外急難聯絡電話</div>
+                        {emergencyInfo.hotlines.map((h, idx) => (
+                          <div key={idx}>• <strong>{h.label}：</strong>{h.value}</div>
+                        ))}
+                      </div>
+
+                      {emergencyInfo.notes && (
+                        <div className="bg-amber-50 border border-amber-400 p-2 text-amber-950">
+                          <strong>💡 提醒：</strong>{emergencyInfo.notes}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </section>
+
+                {/* 2-B. eSIM 資訊卡 */}
+                <section className="rpg-box overflow-hidden">
+                  <div
+                    onClick={() => setEsimExpanded(!esimExpanded)}
+                    className="bg-[#0F172A] text-[#FDFBF7] p-3 flex items-center justify-between cursor-pointer border-b-2 border-[#EAB308]"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="text-xl">📶</span>
+                      <div>
+                        <div className="text-[10px] text-[#EAB308] font-bold">旅程資訊 · 泰國原生網路與開通提醒（點擊展開/收合）</div>
+                        <h2 className="text-sm font-black">eSIM 資訊</h2>
+                      </div>
+                    </div>
+                    <span className="font-bold text-sm text-[#EAB308]">{esimExpanded ? "▲" : "▼"}</span>
+                  </div>
+
+                  {esimExpanded && (
+                    <div className="p-3.5 space-y-2 text-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold text-[#0F172A]">📱 方案與開通設定</span>
+                        <button
+                          type="button"
+                          onClick={() => setEditingEsim(!editingEsim)}
+                          className="text-[11px] font-bold bg-[#15803D] text-white px-2 py-0.5"
+                        >
+                          {editingEsim ? "完成" : "編輯 eSIM"}
+                        </button>
+                      </div>
+
+                      {editingEsim ? (
+                        <div className="space-y-1.5">
+                          <div>
+                            <label className="block text-[11px] font-bold">購買方案／電信商：</label>
+                            <input
+                              type="text"
+                              value={esimInfo.provider}
+                              onChange={e => setEsimInfo({ ...esimInfo, provider: e.target.value })}
+                              className="w-full border border-slate-400 px-2 py-1 bg-white"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-bold">天數／流量與機型支援：</label>
+                            <input
+                              type="text"
+                              value={esimInfo.planSpec}
+                              onChange={e => setEsimInfo({ ...esimInfo, planSpec: e.target.value })}
+                              className="w-full border border-slate-400 px-2 py-1 bg-white"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-bold">安裝與啟用時機：</label>
+                            <input
+                              type="text"
+                              value={esimInfo.installTiming}
+                              onChange={e => setEsimInfo({ ...esimInfo, installTiming: e.target.value })}
+                              className="w-full border border-slate-400 px-2 py-1 bg-white"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-bold">4 人分配／使用備註：</label>
+                            <input
+                              type="text"
+                              value={esimInfo.perDeviceNote}
+                              onChange={e => setEsimInfo({ ...esimInfo, perDeviceNote: e.target.value })}
+                              className="w-full border border-slate-400 px-2 py-1 bg-white"
+                            />
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="bg-[#F5F0E6] border border-slate-300 p-2.5 space-y-1.5 text-slate-800">
+                          <div><strong>📡 方案／電信：</strong>{esimInfo.provider}</div>
+                          <div><strong>📊 規格／機型：</strong>{esimInfo.planSpec}</div>
+                          <div><strong>📲 安裝啟用：</strong>{esimInfo.installTiming}</div>
+                          <div className="text-slate-700 bg-white p-2 border border-dashed border-slate-300">
+                            <strong>💡 分配提醒：</strong>{esimInfo.perDeviceNote}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </section>
+
+                {/* 2-C. 保險資訊卡 */}
+                <section className="rpg-box overflow-hidden">
+                  <div
+                    onClick={() => setInsuranceExpanded(!insuranceExpanded)}
+                    className="bg-[#15803D] text-white p-3 flex items-center justify-between cursor-pointer border-b-2 border-[#0F172A]"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="text-xl">🛡️</span>
+                      <div>
+                        <div className="text-[10px] text-emerald-200 font-bold">旅程資訊 · 旅平險、醫療與不便險保障（點擊展開/收合）</div>
+                        <h2 className="text-sm font-black">保險資訊</h2>
+                      </div>
+                    </div>
+                    <span className="font-bold text-sm">{insuranceExpanded ? "▲" : "▼"}</span>
+                  </div>
+
+                  {insuranceExpanded && (
+                    <div className="p-3.5 space-y-2 text-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold text-[#0F172A]">📄 投保方案與保單明細</span>
+                        <button
+                          type="button"
+                          onClick={() => setEditingInsurance(!editingInsurance)}
+                          className="text-[11px] font-bold bg-[#0F172A] text-[#EAB308] px-2 py-0.5"
+                        >
+                          {editingInsurance ? "完成" : "編輯保險"}
+                        </button>
+                      </div>
+
+                      {editingInsurance ? (
+                        <div className="space-y-1.5">
+                          <div>
+                            <label className="block text-[11px] font-bold">保險公司與方案名稱：</label>
+                            <input
+                              type="text"
+                              value={insuranceInfo.companyAndPlan}
+                              onChange={e => setInsuranceInfo({ ...insuranceInfo, companyAndPlan: e.target.value })}
+                              className="w-full border border-slate-400 px-2 py-1 bg-white"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-bold">投保期間：</label>
+                            <input
+                              type="text"
+                              value={insuranceInfo.coveragePeriod}
+                              onChange={e => setInsuranceInfo({ ...insuranceInfo, coveragePeriod: e.target.value })}
+                              className="w-full border border-slate-400 px-2 py-1 bg-white"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-bold">主要保障重點：</label>
+                            <input
+                              type="text"
+                              value={insuranceInfo.keyHighlights}
+                              onChange={e => setInsuranceInfo({ ...insuranceInfo, keyHighlights: e.target.value })}
+                              className="w-full border border-slate-400 px-2 py-1 bg-white"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-bold">保單號碼／急難救助專線：</label>
+                            <input
+                              type="text"
+                              value={insuranceInfo.policyAndHotline}
+                              onChange={e => setInsuranceInfo({ ...insuranceInfo, policyAndHotline: e.target.value })}
+                              className="w-full border border-slate-400 px-2 py-1 bg-white"
+                            />
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="bg-[#F5F0E6] border border-slate-300 p-2.5 space-y-1.5 text-slate-800">
+                          <div><strong>🏢 投保方案：</strong>{insuranceInfo.companyAndPlan}</div>
+                          <div><strong>🗓️ 保障期間：</strong>{insuranceInfo.coveragePeriod}</div>
+                          <div><strong>📌 保障重點：</strong>{insuranceInfo.keyHighlights}</div>
+                          <div className="bg-amber-50 border border-amber-400 p-2 text-amber-950">
+                            <strong>📞 保單與專線：</strong>{insuranceInfo.policyAndHotline}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </section>                
 
                 {/* 3. 包車與換匯情報卡 */}
                 <section className="rpg-box p-3.5 text-xs space-y-2.5">
