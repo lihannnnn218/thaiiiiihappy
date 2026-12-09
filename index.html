@@ -1505,7 +1505,7 @@
     // 5. 主應用程式 App
     // =========================================================================
     function App() {
-      // 導覽分頁狀態: 'home' | 'timeline' | 'map' | 'encyclopedia' | '住行資訊' | '冒險成就'
+      // 導覽分頁狀態: 'home' | 'timeline' | 'map' | 'encyclopedia' | '旅程資訊' | '冒險成就'
       const [activeTab, setActiveTab] = useState(() => {
         try {
           return localStorage.getItem("thai_rpg_active_tab_v1") || "home";
@@ -1583,7 +1583,7 @@
       const [categoryFilter, setCategoryFilter] = useState("全部");
       const [selectedPoi, setSelectedPoi] = useState(null);
 
-      // 住行資訊展開與編輯狀態
+      // 旅程資訊展開與編輯狀態
       const [flightExpanded, setFlightExpanded] = useState(true);
       const [editingFlightId, setEditingFlightId] = useState(null);
       const [hotelExpanded, setHotelExpanded] = useState(true);
@@ -2026,21 +2026,21 @@
                         )}
                       </div>
 
-                      {/* 今晚住行資訊快速條 */}
+                      {/* 今晚旅途資訊快速條 */}
                       <div
-                        onClick={() => setActiveTab("住行資訊")}
+                        onClick={() => setActiveTab("旅程資訊")}
                         className="bg-[#1E293B] text-[#FDFBF7] border-2 border-[#0F172A] p-2.5 flex items-center justify-between cursor-pointer active:opacity-90"
                       >
                         <div className="flex items-center gap-2">
                           <span className="text-lg">🏨</span>
                           <div>
                             <div className="text-[10px] text-[#EAB308] font-bold">
-                              {selectedDay === 5 ? "最終日退房 (12:00前) & 返程航班" : "住行資訊：今晚冒險基地（點擊看詳情）"}
+                              {selectedDay === 5 ? "最終日退房 (12:00前) & 返程航班" : "旅程資訊：今晚冒險基地（ 點擊看詳情 ）"}
                             </div>
                             <div className="text-xs font-bold">{hotelInfo.name} · BTS On Nut</div>
                           </div>
                         </div>
-                        <span className="text-xs text-[#EAB308] font-bold">住行資訊 ➔</span>
+                        <span className="text-xs text-[#EAB308] font-bold">旅程資訊 ➔</span>
                       </div>
                     </div>
                   </div>
@@ -2578,9 +2578,9 @@
             )}
 
             {/* ===================================================================== */}
-            {/* TAB 5: 住行資訊 (機票資訊 + 住宿資訊 + 包車/換匯 + 存檔備份) */}
+            {/* TAB 5: 旅程資訊 (機票資訊 + 住宿資訊 + 緊急聯絡資訊 + eSIM + 保險 + 包車/換匯 + 存檔備份) */}
             {/* ===================================================================== */}
-            {activeTab === "住行資訊" && (
+            {activeTab === "旅程資訊" && (
               <div className="space-y-4">
                 {/* 1. 機票資訊卡（起降時間、開關櫃時間、行李重量、飛機餐等） */}
                 <section className="rpg-box overflow-hidden">
@@ -2591,7 +2591,7 @@
                     <div className="flex items-center gap-2">
                       <span className="text-xl">✈️</span>
                       <div>
-                        <div className="text-[10px] text-[#EAB308] font-bold">住行資訊 · 航班時刻與行李餐飲（點擊展開/收合）</div>
+                        <div className="text-[10px] text-[#EAB308] font-bold">旅程資訊 · 航班時刻與行李餐飲（點擊展開/收合）</div>
                         <h2 className="text-sm font-black">機票資訊（CI-0831 去程 / CI-0832 回程）</h2>
                       </div>
                     </div>
@@ -2735,7 +2735,7 @@
                     <div className="flex items-center gap-2">
                       <span className="text-xl">🏨</span>
                       <div>
-                        <div className="text-[10px] text-emerald-200 font-bold">住行資訊 · 冒險者基地（點擊展開/收合）</div>
+                        <div className="text-[10px] text-emerald-200 font-bold">旅程資訊 · 冒險者基地（點擊展開/收合）</div>
                         <h2 className="text-sm font-black">{hotelInfo.name}</h2>
                       </div>
                     </div>
@@ -3015,7 +3015,7 @@
                 { id: "timeline", label: "時間軸", icon: "⏳" },
                 { id: "map", label: "探險地圖", icon: "🗺️" },
                 { id: "encyclopedia", label: "旅行圖鑑", icon: "📖" },
-                { id: "住行資訊", label: "住行資訊", icon: "🏨" },
+                { id: "旅程資訊", label: "旅程資訊", icon: "ℹ️" },
                 { id: "冒險成就", label: "冒險成就", icon: "🏆" }
               ].map(tab => {
                 const active = activeTab === tab.id;
@@ -3320,7 +3320,7 @@
                     離線保存的是本機已儲存的行程、航班、飯店、圖鑑與完成勾選。Google 導航、外部匯率/訂房連結與當日即時路況需要網路；機票、飯店憑證、TDAC 與 QR Code 請另外截圖或離線存檔保存。瀏覽器清除資料、無痕模式或系統回收儲存空間後，可能需要重新下載或匯入 JSON 備份。
                   </p>
                   <p>
-                    資料存放在此台裝置的同一瀏覽器中；若更換裝置或瀏覽器，可使用「住行資訊」裡的「匯出備份 (JSON)」與「匯入合併存檔」轉移。
+                    資料存放在此台裝置的同一瀏覽器中；若更換裝置或瀏覽器，可使用「 旅程資訊 」裡的「 匯出備份 ( JSON ) 」與「 匯入合併存檔 」轉移。
                   </p>
                 </div>
               </div>
