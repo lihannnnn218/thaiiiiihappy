@@ -2908,31 +2908,33 @@
                   <p className="text-slate-600 leading-relaxed">
                     目前狀態：<strong>本機離線儲存模式（Local Storage 自動保存，非即時雲端同步）</strong>。重整網頁或無網路時皆可正常查看行程與圖鑑。
                   </p>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-2 gap-3 items-stretch">
                     <button
                       onClick={handleManualSaveProgress}
-                      className="rpg-btn w-full bg-[#15803D] text-white py-2 font-bold text-center"
+                      className="rpg-btn w-full h-full flex items-center justify-center bg-[#15803D] text-white py-2 px-3 font-bold text-center leading-snug"
                     >
                       💾 儲存進度{lastSavedAt ? `（上次：${lastSavedAt}）` : ""}
                     </button>
 
                     <button
                       onClick={handleExportBackup}
-                      className="rpg-btn bg-[#0F172A] text-[#EAB308] py-2 font-bold text-center"
+                      className="rpg-btn w-full h-full flex items-center justify-center bg-[#0F172A] text-[#EAB308] py-2 px-3 font-bold text-center leading-snug"
                     >
-                      📤 匯出備份 (JSON)
+                      📤 匯出備份
                     </button>
-                    <label className="rpg-btn bg-[#15803D] text-white py-2 font-bold text-center cursor-pointer">
+
+                    <button
+                      onClick={handleResetProgress}
+                      className="rpg-btn w-full h-full flex items-center justify-center bg-red-700 text-white py-2 px-3 font-bold text-center leading-snug"
+                    >
+                      🗑️ 重設通關進度與成就
+                    </button>
+
+                    <label className="rpg-btn w-full h-full flex items-center justify-center bg-[#15803D] text-white py-2 px-3 font-bold text-center leading-snug cursor-pointer">
                       📥 匯入合併存檔
                       <input type="file" accept=".json" onChange={handleImportBackup} className="hidden" />
                     </label>
                   </div>
-                  <button
-                    onClick={handleResetProgress}
-                    className="rpg-btn w-full bg-red-700 text-white py-2 font-bold text-center"
-                  >
-                    🗑️ 重設通關進度與成就
-                  </button>
                 </section>
               </div>
             )}
