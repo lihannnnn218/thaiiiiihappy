@@ -275,6 +275,53 @@
       keyHighlights: "意外身故/失能、意外醫療、海外突發疾病（ 留意是否含法定傳染病、門診/急診額度 ）與旅行不便險。",
       policyAndHotline: "保單號碼：待填寫｜海外急難救助專線：待填寫"
     };
+
+    const INITIAL_LUGGAGE = [
+      // 衣物與穿戴
+      { id: "lug-01", category: "衣物與穿戴", name: "換洗衣物", checked: false, custom: false },
+      { id: "lug-02", category: "衣物與穿戴", name: "外套", checked: false, custom: false },
+      { id: "lug-03", category: "衣物與穿戴", name: "拖鞋", checked: false, custom: false },
+      { id: "lug-04", category: "衣物與穿戴", name: "浴巾 / 毛巾 / 包頭巾", checked: false, custom: false },
+      { id: "lug-05", category: "衣物與穿戴", name: "墨鏡", checked: false, custom: false },
+      { id: "lug-06", category: "衣物與穿戴", name: "帽子", checked: false, custom: false },
+      { id: "lug-07", category: "衣物與穿戴", name: "髮飾 / 耳環 / 首飾", checked: false, custom: false },
+
+      // 盥洗與保養
+      { id: "lug-08", category: "盥洗與保養", name: "盥洗用品", checked: false, custom: false },
+      { id: "lug-09", category: "盥洗與保養", name: "保養用品", checked: false, custom: false },
+      { id: "lug-10", category: "盥洗與保養", name: "卸妝用品", checked: false, custom: false },
+      { id: "lug-11", category: "盥洗與保養", name: "刮鬍刀", checked: false, custom: false },
+      { id: "lug-12", category: "盥洗與保養", name: "吹風機", checked: false, custom: false },
+      { id: "lug-13", category: "盥洗與保養", name: "蓮蓬頭（ 含濾芯 ）", checked: false, custom: false },
+      { id: "lug-14", category: "盥洗與保養", name: "隱形眼鏡", checked: false, custom: false },
+      { id: "lug-15", category: "盥洗與保養", name: "生理食鹽水 / 保養液", checked: false, custom: false },
+
+      // 隨身與證件
+      { id: "lug-16", category: "隨身與證件", name: "護照", checked: false, custom: false },
+      { id: "lug-17", category: "隨身與證件", name: "現金 / 信用卡", checked: false, custom: false },
+      { id: "lug-18", category: "隨身與證件", name: "購物袋", checked: false, custom: false },
+
+      // 3C 與攝影
+      { id: "lug-19", category: "3C 與攝影", name: "相機 / 拍立得 / 底片", checked: false, custom: false },
+      { id: "lug-20", category: "3C 與攝影", name: "轉接頭 / 變壓器", checked: false, custom: false },
+      { id: "lug-21", category: "3C 與攝影", name: "充電器 / 充電線", checked: false, custom: false },
+
+      // 藥品與防護
+      { id: "lug-22", category: "藥品與防護", name: "個人藥品", checked: false, custom: false },
+      { id: "lug-23", category: "藥品與防護", name: "防曬用品", checked: false, custom: false },
+      { id: "lug-24", category: "藥品與防護", name: "涼感噴霧", checked: false, custom: false }
+    ];
+
+    const LUGGAGE_CATEGORIES = ["衣物與穿戴", "盥洗與保養", "隨身與證件", "3C 與攝影", "藥品與防護"];
+
+    const [emergencyInfo, setEmergencyInfo] = useState(() => {
+      try {
+        const saved = localStorage.getItem("thai_rpg_emergency_v1");
+        return saved ? JSON.parse(saved) : INITIAL_EMERGENCY;
+      } catch (e) {
+        return INITIAL_EMERGENCY;
+      }
+    });
     
 
     // 獨立景點百科資料 ( 17個核心地點，可跨日關聯 )
@@ -1622,6 +1669,16 @@
           return INITIAL_INSURANCE;
         }
       });
+
+      //行李資訊
+      const [luggageList, setLuggageList] = useState(() => {
+        try {
+          const saved = localStorage.getItem("thai_rpg_luggage_v1");
+          return saved ? JSON.parse(saved) : INITIAL_LUGGAGE;
+        } catch (e) {
+          return INITIAL_LUGGAGE;
+        }
+      });
       
       // 展開狀態與彈窗狀態
       const [expandedItemId, setExpandedItemId] = useState(null);
@@ -1635,6 +1692,10 @@
       const [editingEsim, setEditingEsim] = useState(false);
       const [insuranceExpanded, setInsuranceExpanded] = useState(true);
       const [editingInsurance, setEditingInsurance] = useState(false);
+      const [luggageExpanded, setLuggageExpanded] = useState(true);
+      const [newLuggageName, setNewLuggageName] = useState("");
+      const [newLuggageCategory, setNewLuggageCategory] = useState(LUGGAGE_CATEGORIES[0]);
+      
 
       // 地圖狀態
       const [mapMode, setMapMode] = useState("pixel");
@@ -1721,6 +1782,12 @@
           localStorage.setItem("thai_rpg_insurance_v1", JSON.stringify(insuranceInfo));
         } catch (e) {}
       }, [insuranceInfo]);
+
+      useEffect(() => {
+        try {
+          localStorage.setItem("thai_rpg_luggage_v1", JSON.stringify(luggageList));
+        } catch (e) {}
+      }, [luggageList]);
 
       // 離線旅誌快照狀態（存於 localStorage）
       const [offlineMeta, setOfflineMeta] = useState(() => {
@@ -2663,39 +2730,75 @@
             {/* TAB 5: 旅程資訊 (機票資訊 + 住宿資訊 + 緊急聯絡資訊 + eSIM + 保險 + 包車/換匯 + 存檔備份) */}
             {/* ===================================================================== */}
             {activeTab === "旅程資訊" && (
-              <div className="space-y-4">
-                {/* 1. 機票資訊卡（起降時間、開關櫃時間、行李重量、飛機餐等） */}
-                <section className="rpg-box overflow-hidden">
+              <div className="space-y-4  leading-[1.5]">
+                
+                {/* 1. 緊急聯絡資訊卡（維持紅色） */}
+                <section className="rpg-box overflow-hidden leading-[1.5]">
+                  <div
+                    onClick={() => setEmergencyExpanded(!emergencyExpanded)}
+                    className="bg-red-800 text-white p-3 flex items-center justify-between cursor-pointer border-b-2 border-[#0F172A]"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="text-xl">🚨</span>
+                      <div>
+                        <div className="text-[10px] text-red-100 font-bold">旅程資訊 · 緊急聯絡與救援專線（點擊展開/收合）</div>
+                        <h2 className="text-sm font-black">緊急聯絡資訊</h2>
+                      </div>
+                    </div>
+                    <span className="font-bold text-sm">{emergencyExpanded ? "▲" : "▼"}</span>
+                  </div>
+
+                  {emergencyExpanded && (
+                    <div className="p-3.5 space-y-2.5 text-xs leading-[1.5]">
+                      <div className="bg-red-50 border border-red-300 p-2.5 space-y-1 text-[#0F172A]">
+                        <div className="font-bold text-red-900">📞 泰國與旅外急難聯絡電話</div>
+                        {emergencyInfo.hotlines.map((h, idx) => (
+                          <div key={idx}>• <strong>{h.label}：</strong>{h.value}</div>
+                        ))}
+                      </div>
+
+                      {emergencyInfo.notes && (
+                        <div className="bg-[#EFE3C8] border border-[#C89D54] p-2 text-[#0F172A]">
+                          <strong>💡 提醒：</strong>{emergencyInfo.notes}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </section>
+
+                {/* 2. 機票資訊卡（土黃色） */}
+                <section className="rpg-box overflow-hidden leading-[1.5]">
                   <div
                     onClick={() => setFlightExpanded(!flightExpanded)}
-                    className="bg-[#0F172A] text-[#FDFBF7] p-3 flex items-center justify-between cursor-pointer border-b-2 border-[#EAB308]"
+                    className="bg-[#C89D54] text-[#0F172A] p-3 flex items-center justify-between cursor-pointer border-b-2 border-[#0F172A]"
                   >
                     <div className="flex items-center gap-2">
                       <span className="text-xl">✈️</span>
                       <div>
-                        <div className="text-[10px] text-[#EAB308] font-bold">旅程資訊 · 航班時刻與行李餐飲（點擊展開/收合）</div>
-                        <h2 className="text-sm font-black">機票資訊（CI-0831 去程 / CI-0832 回程）</h2>
+                        <div className="text-[10px] text-[#0F172A]/85 font-bold">旅程資訊 · 航班時刻與行李餐飲（點擊展開/收合）</div>
+                        <h2 className="text-sm font-black text-[#0F172A]">機票資訊（CI-0831 去程 / CI-0832 回程）</h2>
                       </div>
                     </div>
-                    <span className="font-bold text-sm text-[#EAB308]">{flightExpanded ? "▲" : "▼"}</span>
+                    <span className="font-bold text-sm text-[#0F172A]">{flightExpanded ? "▲" : "▼"}</span>
                   </div>
 
                   {flightExpanded && (
-                    <div className="p-3.5 space-y-3 text-xs">
+                    <div className="p-3.5 space-y-3 text-xs leading-[1.5]">
                       {flightsInfo.map(fl => {
                         const isEditing = editingFlightId === fl.id;
                         return (
                           <div key={fl.id} className="bg-[#F5F0E6] border-2 border-[#0F172A] p-3 space-y-2">
                             <div className="flex items-center justify-between border-b border-slate-300 pb-1.5">
                               <div>
-                                <span className="text-[10px] font-bold bg-[#15803D] text-white px-1.5 py-0.5 mr-1.5">
+                                <span className="text-[10px] font-bold bg-[#C89D54] text-[#0F172A] px-1.5 py-0.5 mr-1.5">
                                   {fl.legLabel}
                                 </span>
                                 <strong className="text-sm text-[#0F172A]">{fl.airline} {fl.flightNo}</strong>
                               </div>
                               <button
+                                type="button"
                                 onClick={() => setEditingFlightId(isEditing ? null : fl.id)}
-                                className="text-[11px] font-bold bg-[#0F172A] text-[#EAB308] px-2 py-0.5"
+                                className="text-[11px] font-bold bg-[#E6D5B8] text-[#0F172A] border border-[#0F172A] px-2 py-0.5"
                               >
                                 {isEditing ? "完成" : "編輯航班"}
                               </button>
@@ -2778,17 +2881,17 @@
                                 </div>
                               </div>
                             ) : (
-                              <div className="space-y-1.5 text-slate-800">
+                              <div className="space-y-1.5 text-[#0F172A]">
                                 <div className="bg-white border border-slate-300 p-2">
                                   <div><strong>🛫 起飛：</strong>{fl.departureTime}（ {fl.departureAirport} ）</div>
                                   <div className="mt-0.5"><strong>🛬 抵達：</strong>{fl.arrivalTime}（ {fl.arrivalAirport} ）</div>
-                                  <div className="mt-0.5 text-slate-600"><strong>⏱️ 航程：</strong>{fl.duration}</div>
+                                  <div className="mt-0.5 text-slate-700"><strong>⏱️ 航程：</strong>{fl.duration}</div>
                                 </div>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                                  <div className="bg-amber-50 border border-amber-300 p-2">
+                                  <div className="bg-[#EFE3C8] border border-[#C89D54] p-2">
                                     <strong>🕒 開櫃：</strong>{fl.checkInOpenTime}
                                   </div>
-                                  <div className="bg-red-50 border border-red-300 p-2">
+                                  <div className="bg-[#E6D5B8] border border-[#B08968] p-2">
                                     <strong>🛑 關櫃：</strong>{fl.checkInCloseTime}
                                   </div>
                                 </div>
@@ -2796,7 +2899,7 @@
                                 <div><strong>🎒 手提/隨身：</strong>{fl.carryOnBaggage}</div>
                                 <div><strong>🍽️ 飛機餐：</strong>{fl.meal}</div>
                                 <div><strong>📱 線上報到：</strong>{fl.onlineCheckIn}</div>
-                                <div className="text-slate-700 bg-white/80 p-2 border border-dashed border-slate-300">
+                                <div className="text-[#0F172A] bg-white/80 p-2 border border-dashed border-[#B08968]">
                                   <strong>💡 提醒：</strong>{fl.notes}
                                 </div>
                               </div>
@@ -2808,16 +2911,16 @@
                   )}
                 </section>
 
-                {/* 2. 可展開飯店資訊卡 */}
-                <section className="rpg-box overflow-hidden">
+                {/* 3. 住宿資訊卡（綠色） */}
+                <section className="rpg-box overflow-hidden leading-[1.5]">
                   <div
                     onClick={() => setHotelExpanded(!hotelExpanded)}
-                    className="bg-[#15803D] text-white p-3 flex items-center justify-between cursor-pointer"
+                    className="bg-[#15803D] text-white p-3 flex items-center justify-between cursor-pointer border-b-2 border-[#0F172A]"
                   >
                     <div className="flex items-center gap-2">
                       <span className="text-xl">🏨</span>
                       <div>
-                        <div className="text-[10px] text-emerald-200 font-bold">旅程資訊 · 冒險者基地（點擊展開/收合）</div>
+                        <div className="text-[10px] text-emerald-100 font-bold">旅程資訊 · 冒險者基地（點擊展開/收合）</div>
                         <h2 className="text-sm font-black">{hotelInfo.name}</h2>
                       </div>
                     </div>
@@ -2825,23 +2928,23 @@
                   </div>
 
                   {hotelExpanded && (
-                    <div className="p-3.5 space-y-2.5 text-xs">
-                      <div className="w-full h-24 bg-[#1E293B] border-2 border-[#0F172A] flex items-center justify-center relative overflow-hidden">
+                    <div className="p-3.5 space-y-2.5 text-xs leading-[1.5] text-[#0F172A]">
+                      <div className="w-full h-24 bg-[#EFE3C8] border-2 border-[#0F172A] flex items-center justify-center relative overflow-hidden">
                         <svg viewBox="0 0 240 80" className="w-full h-full pixel-art">
-                          <rect x="0" y="0" width="240" height="80" fill="#1E293B" />
+                          <rect x="0" y="0" width="240" height="80" fill="#EFE3C8" />
                           <rect x="60" y="12" width="120" height="58" fill="#FDFBF7" />
-                          <rect x="55" y="8" width="130" height="6" fill="#D97706" />
-                          <rect x="72" y="20" width="14" height="12" fill="#38BDF8" />
-                          <rect x="96" y="20" width="14" height="12" fill="#38BDF8" />
-                          <rect x="130" y="20" width="14" height="12" fill="#38BDF8" />
-                          <rect x="154" y="20" width="14" height="12" fill="#38BDF8" />
-                          <rect x="10" y="64" width="45" height="12" fill="#0EA5E9" />
+                          <rect x="55" y="8" width="130" height="6" fill="#C89D54" />
+                          <rect x="72" y="20" width="14" height="12" fill="#D8C3A5" />
+                          <rect x="96" y="20" width="14" height="12" fill="#D8C3A5" />
+                          <rect x="130" y="20" width="14" height="12" fill="#D8C3A5" />
+                          <rect x="154" y="20" width="14" height="12" fill="#D8C3A5" />
+                          <rect x="10" y="64" width="45" height="12" fill="#C89D54" />
                           <rect x="185" y="64" width="45" height="12" fill="#15803D" />
                           <text x="120" y="54" textAnchor="middle" fill="#0F172A" fontSize="8.5" fontWeight="bold">QIU HOTEL SUKHUMVIT</text>
                         </svg>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-2 bg-[#F5F0E6] p-2.5 border border-slate-300">
+                      <div className="grid grid-cols-2 gap-2 bg-[#F5F0E6] p-2.5 border border-[#C89D54]">
                         <div><strong>📅 入住期間：</strong>{hotelInfo.checkInDate} – {hotelInfo.checkOutDate} ({hotelInfo.nights}晚)</div>
                         <div><strong>💰 總費用：</strong>{hotelInfo.totalCost}</div>
                         <div><strong>🔑 Check-in：</strong>{hotelInfo.checkInTime}</div>
@@ -2854,23 +2957,24 @@
                         <strong>✨ 飯店設施與周邊：</strong>
                         <div className="flex flex-wrap gap-1 mt-1">
                           {hotelInfo.facilities.map((f, idx) => (
-                            <span key={idx} className="bg-emerald-100 text-emerald-900 px-1.5 py-0.5 font-medium border border-emerald-300">
+                            <span key={idx} className="bg-[#EFE3C8] text-[#0F172A] px-1.5 py-0.5 font-medium border border-[#C89D54]">
                               {f}
                             </span>
                           ))}
                         </div>
                       </div>
 
-                      <div className="bg-red-50 border-2 border-red-600 p-2 text-red-900 font-bold">
+                      <div className="bg-[#E6D5B8] border-2 border-[#B08968] p-2 text-[#0F172A] font-bold">
                         {hotelInfo.rules}
                       </div>
 
-                      <div className="bg-amber-50 border-2 border-amber-500 p-2.5 space-y-1.5">
+                      <div className="bg-[#F5F0E6] border-2 border-[#C89D54] p-2.5 space-y-1.5">
                         <div className="flex items-center justify-between">
-                          <span className="font-bold text-amber-950">📋 訂房確認資訊（缺漏標註待確認）</span>
+                          <span className="font-bold text-[#0F172A]">📋 訂房確認資訊（缺漏標註待確認）</span>
                           <button
+                            type="button"
                             onClick={() => setEditingHotelField(!editingHotelField)}
-                            className="text-[11px] font-bold bg-[#0F172A] text-[#EAB308] px-2 py-0.5"
+                            className="text-[11px] font-bold bg-[#C89D54] text-[#0F172A] border border-[#0F172A] px-2 py-0.5"
                           >
                             {editingHotelField ? "完成" : "補充資料"}
                           </button>
@@ -2916,11 +3020,11 @@
                             </div>
                           </div>
                         ) : (
-                          <div className="grid grid-cols-2 gap-1 text-slate-800">
-                            <div>• 訂房來源：<span className="font-bold text-amber-900">{hotelInfo.bookingSource}</span></div>
-                            <div>• 訂房代號：<span className="font-bold text-amber-900">{hotelInfo.bookingCode}</span></div>
-                            <div>• 付款狀態：<span className="font-bold text-amber-900">{hotelInfo.paymentStatus}</span></div>
-                            <div>• 取消期限：<span className="font-bold text-amber-900">{hotelInfo.cancellationDeadline}</span></div>
+                          <div className="grid grid-cols-2 gap-1 text-[#0F172A]">
+                            <div>• 訂房來源：<span className="font-bold">{hotelInfo.bookingSource}</span></div>
+                            <div>• 訂房代號：<span className="font-bold">{hotelInfo.bookingCode}</span></div>
+                            <div>• 付款狀態：<span className="font-bold">{hotelInfo.paymentStatus}</span></div>
+                            <div>• 取消期限：<span className="font-bold">{hotelInfo.cancellationDeadline}</span></div>
                           </div>
                         )}
                       </div>
@@ -2929,7 +3033,7 @@
                         href={hotelInfo.mapUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="rpg-btn w-full bg-[#0F172A] text-[#EAB308] py-2 font-bold text-center block"
+                        className="rpg-btn w-full bg-[#15803D] text-white py-2 font-bold text-center block"
                       >
                         🧭 開啟 Google Maps 導航至 Qiu Hotel
                       </a>
@@ -2937,64 +3041,89 @@
                   )}
                 </section>
 
-                {/* 2-A. 緊急聯絡資訊卡 */}
-                <section className="rpg-box overflow-hidden">
+                {/* 4. 包車與換匯情報卡（土黃色） */}
+                <section className="rpg-box overflow-hidden leading-[1.5]">
                   <div
-                    onClick={() => setEmergencyExpanded(!emergencyExpanded)}
-                    className="bg-red-800 text-white p-3 flex items-center justify-between cursor-pointer border-b-2 border-[#0F172A]"
+                    onClick={() => setCharterExpanded(!charterExpanded)}
+                    className="bg-[#C89D54] text-[#0F172A] p-3 flex items-center justify-between cursor-pointer border-b-2 border-[#0F172A]"
                   >
                     <div className="flex items-center gap-2">
-                      <span className="text-xl">🚨</span>
+                      <span className="text-xl">🚐</span>
                       <div>
-                        <div className="text-[10px] text-red-100 font-bold">旅程資訊 · 緊急聯絡與救援專線（點擊展開/收合）</div>
-                        <h2 className="text-sm font-black">緊急聯絡資訊</h2>
+                        <div className="text-[10px] text-[#0F172A]/85 font-bold">旅程資訊 · 接送車資與換匯據點（點擊展開/收合）</div>
+                        <h2 className="text-sm font-black text-[#0F172A]">包車與換匯補給站</h2>
                       </div>
                     </div>
-                    <span className="font-bold text-sm">{emergencyExpanded ? "▲" : "▼"}</span>
+                    <span className="font-bold text-sm text-[#0F172A]">{charterExpanded ? "▲" : "▼"}</span>
                   </div>
 
-                  {emergencyExpanded && (
-                    <div className="p-3.5 space-y-2.5 text-xs">
-                      <div className="bg-red-50 border border-red-300 p-2.5 space-y-1 text-slate-800">
-                        <div className="font-bold text-red-900">📞 泰國與旅外急難聯絡電話</div>
-                        {emergencyInfo.hotlines.map((h, idx) => (
-                          <div key={idx}>• <strong>{h.label}：</strong>{h.value}</div>
-                        ))}
+                  {charterExpanded && (
+                    <div className="p-3.5 text-xs space-y-2.5 leading-[1.5] text-[#0F172A]">
+                      <div className="bg-[#F5F0E6] p-2.5 border border-[#C89D54] space-y-1">
+                        <div><strong>包車廠商：</strong>{CHARTER_INFO.vendor}（Line: {CHARTER_INFO.lineId}）</div>
+                        <div><strong>訂金狀態：</strong>{CHARTER_INFO.depositPaid}</div>
+                        <div className="font-bold text-[#0F172A] pt-1">當天現金支付餘額明細：</div>
+                        {CHARTER_INFO.cashBalances.map((b, i) => {
+                          const details = [b.car, b.note].filter(Boolean).join("｜");
+                          return (
+                            <div key={i} className="pl-2">
+                              - {b.day}：<strong>{b.amount}</strong>
+                              {details ? `（${details}）` : ""}
+                            </div>
+                          );
+                        })}
+                        <div className="text-slate-700 pt-1">
+                          {[
+                            CHARTER_INFO.overtimeFee ? `• 超時費：${CHARTER_INFO.overtimeFee}` : null,
+                            CHARTER_INFO.cleaningFee ? `嚴重髒污清潔費：${CHARTER_INFO.cleaningFee}` : null
+                          ]
+                            .filter(Boolean)
+                            .join("｜")}
+                        </div>
                       </div>
 
-                      {emergencyInfo.notes && (
-                        <div className="bg-amber-50 border border-amber-400 p-2 text-amber-950">
-                          <strong>💡 提醒：</strong>{emergencyInfo.notes}
-                        </div>
-                      )}
+                      <div className="bg-[#F5F0E6] p-2.5 border border-[#C89D54] space-y-1">
+                        <div className="font-bold text-[#0F172A]">💱 換匯提醒（務必攜帶護照正本）：</div>
+                        {EXCHANGE_INFO.map((ex, idx) => (
+                          <div key={idx}>
+                            - {ex.url ? (
+                              <a href={ex.url} target="_blank" rel="noopener noreferrer" className="text-[#0F172A] font-bold underline">
+                                {ex.name} (查詢即時匯率 ↗)
+                              </a>
+                            ) : (
+                              <span><strong>{ex.name}：</strong>{ex.detail}</span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   )}
                 </section>
 
-                {/* 2-B. eSIM 資訊卡 */}
-                <section className="rpg-box overflow-hidden">
+                {/* 5. eSIM 資訊卡（綠色） */}
+                <section className="rpg-box overflow-hidden leading-[1.5]">
                   <div
                     onClick={() => setEsimExpanded(!esimExpanded)}
-                    className="bg-[#0F172A] text-[#FDFBF7] p-3 flex items-center justify-between cursor-pointer border-b-2 border-[#EAB308]"
+                    className="bg-[#15803D] text-white p-3 flex items-center justify-between cursor-pointer border-b-2 border-[#0F172A]"
                   >
                     <div className="flex items-center gap-2">
                       <span className="text-xl">📶</span>
                       <div>
-                        <div className="text-[10px] text-[#EAB308] font-bold">旅程資訊 · 泰國原生網路與開通提醒（點擊展開/收合）</div>
+                        <div className="text-[10px] text-emerald-100 font-bold">旅程資訊 · 泰國原生網路與開通提醒（點擊展開/收合）</div>
                         <h2 className="text-sm font-black">eSIM 資訊</h2>
                       </div>
                     </div>
-                    <span className="font-bold text-sm text-[#EAB308]">{esimExpanded ? "▲" : "▼"}</span>
+                    <span className="font-bold text-sm">{esimExpanded ? "▲" : "▼"}</span>
                   </div>
 
                   {esimExpanded && (
-                    <div className="p-3.5 space-y-2 text-xs">
+                    <div className="p-3.5 space-y-2 text-xs leading-[1.5] text-[#0F172A]">
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-[#0F172A]">📱 方案與開通設定</span>
                         <button
                           type="button"
                           onClick={() => setEditingEsim(!editingEsim)}
-                          className="text-[11px] font-bold bg-[#15803D] text-white px-2 py-0.5"
+                          className="text-[11px] font-bold bg-[#C89D54] text-[#0F172A] border border-[#0F172A] px-2 py-0.5"
                         >
                           {editingEsim ? "完成" : "編輯 eSIM"}
                         </button>
@@ -3040,11 +3169,11 @@
                           </div>
                         </div>
                       ) : (
-                        <div className="bg-[#F5F0E6] border border-slate-300 p-2.5 space-y-1.5 text-slate-800">
+                        <div className="bg-[#F5F0E6] border border-[#C89D54] p-2.5 space-y-1.5 text-[#0F172A]">
                           <div><strong>📡 方案／電信：</strong>{esimInfo.provider}</div>
                           <div><strong>📊 規格／機型：</strong>{esimInfo.planSpec}</div>
                           <div><strong>📲 安裝啟用：</strong>{esimInfo.installTiming}</div>
-                          <div className="text-slate-700 bg-white p-2 border border-dashed border-slate-300">
+                          <div className="text-[#0F172A] bg-white p-2 border border-dashed border-[#B08968]">
                             <strong>💡 分配提醒：</strong>{esimInfo.perDeviceNote}
                           </div>
                         </div>
@@ -3053,30 +3182,30 @@
                   )}
                 </section>
 
-                {/* 2-C. 保險資訊卡 */}
-                <section className="rpg-box overflow-hidden">
+                {/* 6. 保險資訊卡（土黃色） */}
+                <section className="rpg-box overflow-hidden leading-[1.5]">
                   <div
                     onClick={() => setInsuranceExpanded(!insuranceExpanded)}
-                    className="bg-[#15803D] text-white p-3 flex items-center justify-between cursor-pointer border-b-2 border-[#0F172A]"
+                    className="bg-[#C89D54] text-[#0F172A] p-3 flex items-center justify-between cursor-pointer border-b-2 border-[#0F172A]"
                   >
                     <div className="flex items-center gap-2">
                       <span className="text-xl">🛡️</span>
                       <div>
-                        <div className="text-[10px] text-emerald-200 font-bold">旅程資訊 · 旅平險、醫療與不便險保障（點擊展開/收合）</div>
-                        <h2 className="text-sm font-black">保險資訊</h2>
+                        <div className="text-[10px] text-[#0F172A]/85 font-bold">旅程資訊 · 旅平險、醫療與不便險保障（點擊展開/收合）</div>
+                        <h2 className="text-sm font-black text-[#0F172A]">保險資訊</h2>
                       </div>
                     </div>
-                    <span className="font-bold text-sm">{insuranceExpanded ? "▲" : "▼"}</span>
+                    <span className="font-bold text-sm text-[#0F172A]">{insuranceExpanded ? "▲" : "▼"}</span>
                   </div>
 
                   {insuranceExpanded && (
-                    <div className="p-3.5 space-y-2 text-xs">
+                    <div className="p-3.5 space-y-2 text-xs leading-[1.5] text-[#0F172A]">
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-[#0F172A]">📄 投保方案與保單明細</span>
                         <button
                           type="button"
                           onClick={() => setEditingInsurance(!editingInsurance)}
-                          className="text-[11px] font-bold bg-[#0F172A] text-[#EAB308] px-2 py-0.5"
+                          className="text-[11px] font-bold bg-[#E6D5B8] text-[#0F172A] border border-[#0F172A] px-2 py-0.5"
                         >
                           {editingInsurance ? "完成" : "編輯保險"}
                         </button>
@@ -3122,112 +3251,156 @@
                           </div>
                         </div>
                       ) : (
-                        <div className="bg-[#F5F0E6] border border-slate-300 p-2.5 space-y-1.5 text-slate-800">
+                        <div className="bg-[#F5F0E6] border border-[#C89D54] p-2.5 space-y-1.5 text-[#0F172A]">
                           <div><strong>🏢 投保方案：</strong>{insuranceInfo.companyAndPlan}</div>
                           <div><strong>🗓️ 保障期間：</strong>{insuranceInfo.coveragePeriod}</div>
                           <div><strong>📌 保障重點：</strong>{insuranceInfo.keyHighlights}</div>
-                          <div className="bg-amber-50 border border-amber-400 p-2 text-amber-950">
+                          <div className="bg-[#EFE3C8] border border-[#C89D54] p-2 text-[#0F172A]">
                             <strong>📞 保單與專線：</strong>{insuranceInfo.policyAndHotline}
                           </div>
                         </div>
                       )}
                     </div>
                   )}
-                </section>                
+                </section>
 
-                {/* 3. 包車與換匯情報卡 */}
-                <section className="rpg-box overflow-hidden">
+                {/* 7. 行李清單卡（綠色） */}
+                <section className="rpg-box overflow-hidden leading-[1.5]">
                   <div
-                    onClick={() => setCharterExpanded(!charterExpanded)}
-                    className="bg-[#0F172A] text-[#FDFBF7] p-3 flex items-center justify-between cursor-pointer border-b-2 border-[#EAB308]"
+                    onClick={() => setLuggageExpanded(!luggageExpanded)}
+                    className="bg-[#15803D] text-white p-3 flex items-center justify-between cursor-pointer border-b-2 border-[#0F172A]"
                   >
                     <div className="flex items-center gap-2">
-                      <span className="text-xl">🚐</span>
+                      <span className="text-xl">🧳</span>
                       <div>
-                        <div className="text-[10px] text-[#EAB308] font-bold">旅程資訊 · 接送車資與換匯據點（點擊展開/收合）</div>
-                        <h2 className="text-sm font-black">包車與換匯補給站</h2>
+                        <div className="text-[10px] text-emerald-100 font-bold">
+                          旅程資訊 · 已準備 {luggageList.filter(i => i.checked).length} / {luggageList.length} 項（點擊展開/收合）
+                        </div>
+                        <h2 className="text-sm font-black">行李清單</h2>
                       </div>
                     </div>
-                    <span className="font-bold text-sm text-[#EAB308]">{charterExpanded ? "▲" : "▼"}</span>
+                    <span className="font-bold text-sm">{luggageExpanded ? "▲" : "▼"}</span>
                   </div>
 
-                  {charterExpanded && (
-                    <div className="p-3.5 text-xs space-y-2.5">
-                      <div className="bg-[#F5F0E6] p-2.5 border border-slate-300 space-y-1">
-                        <div><strong>包車廠商：</strong>{CHARTER_INFO.vendor}（Line: {CHARTER_INFO.lineId}）</div>
-                        <div><strong>訂金狀態：</strong>{CHARTER_INFO.depositPaid}</div>
-                        <div className="font-bold text-[#15803D] pt-1">當天現金支付餘額明細：</div>
-                        {CHARTER_INFO.cashBalances.map((b, i) => {
-                          const details = [b.car, b.note].filter(Boolean).join("｜");
-                          return (
-                            <div key={i} className="pl-2">
-                              - {b.day}：<strong>{b.amount}</strong>
-                              {details ? `（${details}）` : ""}
-                            </div>
-                          );
-                        })}
-                        <div className="text-slate-600 pt-1">
-                          {[
-                            CHARTER_INFO.overtimeFee ? `• 超時費：${CHARTER_INFO.overtimeFee}` : null,
-                            CHARTER_INFO.cleaningFee ? `嚴重髒污清潔費：${CHARTER_INFO.cleaningFee}` : null
-                          ]
-                            .filter(Boolean)
-                            .join("｜")}
+                  {luggageExpanded && (
+                    <div className="p-3.5 space-y-3 text-xs leading-[1.5] text-[#0F172A]">
+                      {/* 新增所需物品表單 */}
+                      <form onSubmit={handleAddLuggageItem} className="bg-[#F5F0E6] border border-[#C89D54] p-2.5 space-y-2">
+                        <div className="font-bold text-[#0F172A]">➕ 新增所需物品</div>
+                        <div className="flex flex-col sm:flex-row gap-2">
+                          <select
+                            value={newLuggageCategory}
+                            onChange={e => setNewLuggageCategory(e.target.value)}
+                            className="border border-[#0F172A] bg-white px-2 py-1.5 text-xs font-bold text-[#0F172A]"
+                          >
+                            {LUGGAGE_CATEGORIES.map(cat => (
+                              <option key={cat} value={cat}>{cat}</option>
+                            ))}
+                          </select>
+                          <input
+                            type="text"
+                            value={newLuggageName}
+                            onChange={e => setNewLuggageName(e.target.value)}
+                            placeholder="輸入物品名稱（例如：行動電源、折疊傘）"
+                            className="flex-1 border border-[#0F172A] bg-white px-2.5 py-1.5 text-xs text-[#0F172A]"
+                          />
+                          <button
+                            type="submit"
+                            className="rpg-btn bg-[#C89D54] text-[#0F172A] px-3 py-1.5 font-bold shrink-0"
+                          >
+                            加入清單
+                          </button>
                         </div>
-                      </div>
+                      </form>
 
-                      <div className="bg-[#F5F0E6] p-2.5 border border-slate-300 space-y-1">
-                        <div className="font-bold text-[#0F172A]">💱 換匯提醒（務必攜帶護照正本）：</div>
-                        {EXCHANGE_INFO.map((ex, idx) => (
-                          <div key={idx}>
-                            - {ex.url ? (
-                              <a href={ex.url} target="_blank" rel="noopener noreferrer" className="text-[#15803D] font-bold underline">
-                                {ex.name} (查詢即時匯率 ↗)
-                              </a>
-                            ) : (
-                              <span><strong>{ex.name}：</strong>{ex.detail}</span>
-                            )}
+                      {/* 依用品屬性分類顯示 */}
+                      {LUGGAGE_CATEGORIES.map(category => {
+                        const itemsInCat = luggageList.filter(item => item.category === category);
+                        if (itemsInCat.length === 0) return null;
+                        const doneCount = itemsInCat.filter(i => i.checked).length;
+
+                        return (
+                          <div key={category} className="bg-[#F5F0E6] border border-[#C89D54] p-2.5 space-y-1.5">
+                            <div className="flex items-center justify-between border-b border-[#D8C3A5] pb-1">
+                              <span className="font-black text-[#0F172A]">📂 {category}</span>
+                              <span className="text-[11px] font-bold text-[#0F172A]/80">
+                                {doneCount}/{itemsInCat.length}
+                              </span>
+                            </div>
+
+                            <div className="space-y-1">
+                              {itemsInCat.map(item => (
+                                <div
+                                  key={item.id}
+                                  className="flex items-center justify-between gap-2 bg-white/80 px-2 py-1.5 border border-[#E6D5B8]"
+                                >
+                                  <label className="flex items-center gap-2 flex-1 cursor-pointer select-none">
+                                    <input
+                                      type="checkbox"
+                                      checked={item.checked}
+                                      onChange={() => toggleLuggageItem(item.id)}
+                                      className="w-4 h-4 accent-[#0F172A] cursor-pointer"
+                                    />
+                                    <span className={item.checked ? "line-through text-slate-500" : "text-[#0F172A] font-medium"}>
+                                      {item.name}
+                                    </span>
+                                  </label>
+                                  {item.custom && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteLuggageItem(item.id)}
+                                      className="text-[11px] font-bold text-[#0F172A] underline px-1"
+                                    >
+                                      移除
+                                    </button>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
                           </div>
-                        ))}
-                      </div>
+                        );
+                      })}
                     </div>
                   )}
                 </section>
 
-                {/* 4. 資料版本管理與離線備份匯出/匯入 */}
-                <section className="rpg-box p-3.5 text-xs space-y-2.5">
+                {/* 8. 資料版本管理與離線備份匯出/匯入 */}
+                <section className="rpg-box p-3.5 text-xs space-y-2.5 leading-[1.5] text-[#0F172A]">
                   <div className="flex items-center justify-between">
                     <h3 className="text-sm font-black text-[#0F172A]">💾 存檔與離線資料管理</h3>
-                    <span className="font-mono text-[10px] bg-[#0F172A] text-[#EAB308] px-2 py-0.5">
+                    <span className="font-mono text-[10px] bg-[#E6D5B8] text-[#0F172A] border border-[#0F172A] px-2 py-0.5">
                       {DATA_VERSION}
                     </span>
                   </div>
-                  <p className="text-slate-600 leading-relaxed">
+                  <p className="text-[#0F172A]/85">
                     目前狀態：<strong>本機離線儲存模式（Local Storage 自動保存，非即時雲端同步）</strong>。重整網頁或無網路時皆可正常查看行程與圖鑑。
                   </p>
                   <div className="grid grid-cols-2 gap-3 items-stretch">
                     <button
+                      type="button"
                       onClick={handleManualSaveProgress}
-                      className="rpg-btn w-full h-full flex items-center justify-center bg-[#15803D] text-white py-2 px-3 font-bold text-center leading-snug"
+                      className="rpg-btn w-full min-h-[44px] flex items-center justify-center bg-[#C89D54] text-[#0F172A] py-2 px-3 font-bold text-center"
                     >
                       💾 儲存進度{lastSavedAt ? `（上次：${lastSavedAt}）` : ""}
                     </button>
 
                     <button
+                      type="button"
                       onClick={handleExportBackup}
-                      className="rpg-btn w-full h-full flex items-center justify-center bg-[#0F172A] text-[#EAB308] py-2 px-3 font-bold text-center leading-snug"
+                      className="rpg-btn w-full min-h-[44px] flex items-center justify-center bg-[#15803D] text-white py-2 px-3 font-bold text-center"
                     >
                       📤 匯出備份
                     </button>
 
                     <button
+                      type="button"
                       onClick={handleResetProgress}
-                      className="rpg-btn w-full h-full flex items-center justify-center bg-red-700 text-white py-2 px-3 font-bold text-center leading-snug"
+                      className="rpg-btn w-full min-h-[44px] flex items-center justify-center bg-[#EFE3C8] text-[#0F172A] py-2 px-3 font-bold text-center"
                     >
                       🗑️ 重設通關進度與成就
                     </button>
 
-                    <label className="rpg-btn w-full h-full flex items-center justify-center bg-[#15803D] text-white py-2 px-3 font-bold text-center leading-snug cursor-pointer">
+                    <label className="rpg-btn w-full min-h-[44px] flex items-center justify-center bg-[#C89D54] text-[#0F172A] py-2 px-3 font-bold text-center cursor-pointer">
                       📥 匯入合併存檔
                       <input type="file" accept=".json" onChange={handleImportBackup} className="hidden" />
                     </label>
@@ -3235,7 +3408,7 @@
                 </section>
               </div>
             )}
-
+            
             {/* ===================================================================== */}
             {/* TAB 6: 冒險成就 (獨立區塊) */}
             {/* ===================================================================== */}
