@@ -2639,6 +2639,29 @@
                               {pixelRegions[selectedPixelRegion].pois.map(pid => {
                                 const p = ENCYCLOPEDIA_DATA.find(item => item.id === pid);
                                 if (!p) return null;
+                          
+                                // 依景點 ID 整理乾淨的按鈕短字樣，避免 split(" ")[0] 造成奇怪斷句
+                                const shortLabels = {
+                                  "poi-grand-palace": "大皇宮",
+                                  "poi-wat-pho": "臥佛寺",
+                                  "poi-vision-thai": "Thai Vision Studio",
+                                  "poi-wat-arun": "鄭王廟",
+                                  "poi-iconsiam": "ICONSIAM",
+                                  "poi-asiatique": "Asiatique 河濱夜市",
+                                  "poi-terminal21": "Terminal 21 Asok",
+                                  "poi-foodland": "Foodland",
+                                  "poi-thonburi": "吞武里海鮮市場",
+                                  "poi-maeklong": "美功鐵道市場",
+                                  "poi-wat-bang-kung": "樹中廟",
+                                  "poi-amphawa": "安帕瓦水上市場",
+                                  "poi-krungthong": "Krungthong Plaza",
+                                  "poi-chatuchak": "洽圖洽市集",
+                                  "poi-central-world": "Central World",
+                                  "poi-tofu-skincare": "TOFU 美妝",
+                                  "poi-big-c": "Big C Supercenter Ratchadamri"
+                                };
+                                const label = shortLabels[p.id] || p.name.split("(")[0].split("/")[0].trim();
+                          
                                 return (
                                   <button
                                     key={pid}
@@ -2646,7 +2669,7 @@
                                       setSelectedPoi(p);
                                       setActiveTab("encyclopedia");
                                     }}
-                                    className="rpg-btn bg-white text-[#0F172A] text-xs font-bold px-2 py-1"
+                                    className="rpg-btn bg-white text-[#0F172A] text-xs font-black px-2.5 py-1 text-center inline-flex items-center justify-center leading-tight"
                                   >
                                     📍 {p.name.split(" ")[0]}
                                   </button>
