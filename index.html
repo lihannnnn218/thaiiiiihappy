@@ -1651,6 +1651,7 @@
       const [editingFlightId, setEditingFlightId] = useState(null);
       const [hotelExpanded, setHotelExpanded] = useState(true);
       const [editingHotelField, setEditingHotelField] = useState(false);
+      const [charterExpanded, setCharterExpanded] = useState(true);
 
       // 離線狀態偵測
       const [isOnline, setIsOnline] = useState(navigator.onLine);
@@ -3135,45 +3136,62 @@
                 </section>                
 
                 {/* 3. 包車與換匯情報卡 */}
-                <section className="rpg-box p-3.5 text-xs space-y-2.5">
-                  <h3 className="text-sm font-black text-[#0F172A]">🚐 包車與換匯補給站</h3>
-                  <div className="bg-[#F5F0E6] p-2.5 border border-slate-300 space-y-1">
-                    <div><strong>包車廠商：</strong>{CHARTER_INFO.vendor}（Line: {CHARTER_INFO.lineId}）</div>
-                    <div><strong>訂金狀態：</strong>{CHARTER_INFO.depositPaid}</div>
-                    <div className="font-bold text-[#15803D] pt-1">當天現金支付餘額明細：</div>
-                    {CHARTER_INFO.cashBalances.map((b, i) => {
-                      const details = [b.car, b.note].filter(Boolean).join("｜");
-                      return (
-                        <div key={i} className="pl-2">
-                          - {b.day}：<strong>{b.amount}</strong>
-                          {details ? `（${details}）` : ""}
-                        </div>
-                      );
-                    })}
-                    <div className="text-slate-600 pt-1">
-                      {[
-                        CHARTER_INFO.overtimeFee ? `• 超時費：${CHARTER_INFO.overtimeFee}` : null,
-                        CHARTER_INFO.cleaningFee ? `嚴重髒污清潔費：${CHARTER_INFO.cleaningFee}` : null
-                      ]
-                        .filter(Boolean)
-                        .join("｜")}
+                <section className="rpg-box overflow-hidden">
+                  <div
+                    onClick={() => setCharterExpanded(!charterExpanded)}
+                    className="bg-[#0F172A] text-[#FDFBF7] p-3 flex items-center justify-between cursor-pointer border-b-2 border-[#EAB308]"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="text-xl">🚐</span>
+                      <div>
+                        <div className="text-[10px] text-[#EAB308] font-bold">旅程資訊 · 接送車資與換匯據點（點擊展開/收合）</div>
+                        <h2 className="text-sm font-black">包車與換匯補給站</h2>
+                      </div>
                     </div>
+                    <span className="font-bold text-sm text-[#EAB308]">{charterExpanded ? "▲" : "▼"}</span>
                   </div>
 
-                  <div className="bg-[#F5F0E6] p-2.5 border border-slate-300 space-y-1">
-                    <div className="font-bold text-[#0F172A]">💱 換匯提醒（務必攜帶護照正本）：</div>
-                    {EXCHANGE_INFO.map((ex, idx) => (
-                      <div key={idx}>
-                        - {ex.url ? (
-                          <a href={ex.url} target="_blank" rel="noopener noreferrer" className="text-[#15803D] font-bold underline">
-                            {ex.name} (查詢即時匯率 ↗)
-                          </a>
-                        ) : (
-                          <span><strong>{ex.name}：</strong>{ex.detail}</span>
-                        )}
+                  {charterExpanded && (
+                    <div className="p-3.5 text-xs space-y-2.5">
+                      <div className="bg-[#F5F0E6] p-2.5 border border-slate-300 space-y-1">
+                        <div><strong>包車廠商：</strong>{CHARTER_INFO.vendor}（Line: {CHARTER_INFO.lineId}）</div>
+                        <div><strong>訂金狀態：</strong>{CHARTER_INFO.depositPaid}</div>
+                        <div className="font-bold text-[#15803D] pt-1">當天現金支付餘額明細：</div>
+                        {CHARTER_INFO.cashBalances.map((b, i) => {
+                          const details = [b.car, b.note].filter(Boolean).join("｜");
+                          return (
+                            <div key={i} className="pl-2">
+                              - {b.day}：<strong>{b.amount}</strong>
+                              {details ? `（${details}）` : ""}
+                            </div>
+                          );
+                        })}
+                        <div className="text-slate-600 pt-1">
+                          {[
+                            CHARTER_INFO.overtimeFee ? `• 超時費：${CHARTER_INFO.overtimeFee}` : null,
+                            CHARTER_INFO.cleaningFee ? `嚴重髒污清潔費：${CHARTER_INFO.cleaningFee}` : null
+                          ]
+                            .filter(Boolean)
+                            .join("｜")}
+                        </div>
                       </div>
-                    ))}
-                  </div>
+
+                      <div className="bg-[#F5F0E6] p-2.5 border border-slate-300 space-y-1">
+                        <div className="font-bold text-[#0F172A]">💱 換匯提醒（務必攜帶護照正本）：</div>
+                        {EXCHANGE_INFO.map((ex, idx) => (
+                          <div key={idx}>
+                            - {ex.url ? (
+                              <a href={ex.url} target="_blank" rel="noopener noreferrer" className="text-[#15803D] font-bold underline">
+                                {ex.name} (查詢即時匯率 ↗)
+                              </a>
+                            ) : (
+                              <span><strong>{ex.name}：</strong>{ex.detail}</span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </section>
 
                 {/* 4. 資料版本管理與離線備份匯出/匯入 */}
