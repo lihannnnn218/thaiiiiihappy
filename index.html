@@ -2640,28 +2640,25 @@
                                 const p = ENCYCLOPEDIA_DATA.find(item => item.id === pid);
                                 if (!p) return null;
                           
-                                // 依景點 ID 整理乾淨的按鈕短字樣，避免 split(" ")[0] 造成奇怪斷句
-                                const shortLabels = {
-                                  "poi-grand-palace": "大皇宮",
-                                  "poi-wat-pho": "臥佛寺",
-                                  "poi-vision-thai": "Thai Vision Studio",
-                                  "poi-wat-arun": "鄭王廟",
-                                  "poi-iconsiam": "ICONSIAM",
-                                  "poi-asiatique": "Asiatique 河濱夜市",
-                                  "poi-terminal21": "Terminal 21 Asok",
-                                  "poi-foodland": "Foodland",
-                                  "poi-thonburi": "吞武里海鮮市場",
-                                  "poi-maeklong": "美功鐵道市場",
-                                  "poi-wat-bang-kung": "樹中廟",
-                                  "poi-amphawa": "安帕瓦水上市場",
-                                  "poi-krungthong": "Krungthong Plaza",
-                                  "poi-chatuchak": "洽圖洽市集",
-                                  "poi-central-world": "Central World",
-                                  "poi-tofu-skincare": "TOFU 美妝",
-                                  "poi-big-c": "Big C Supercenter Ratchadamri"
-                                };
-                                const label = shortLabels[p.id] || p.name.split("(")[0].split("/")[0].trim();
-                          
+                                let btnText = p.name;
+                                if (pid === "poi-grand-palace") btnText = "大皇宮";
+                                else if (pid === "poi-wat-pho") btnText = "臥佛寺";
+                                else if (pid === "poi-vision-thai") btnText = "Thai Vision Studio";
+                                else if (pid === "poi-wat-arun") btnText = "鄭王廟";
+                                else if (pid === "poi-iconsiam") btnText = "ICONSIAM";
+                                else if (pid === "poi-asiatique") btnText = "Asiatique 河濱夜市";
+                                else if (pid === "poi-terminal21") btnText = "Terminal 21 Asok";
+                                else if (pid === "poi-foodland") btnText = "Foodland";
+                                else if (pid === "poi-thonburi") btnText = "吞武里海鮮市場";
+                                else if (pid === "poi-maeklong") btnText = "美功鐵道市場";
+                                else if (pid === "poi-wat-bang-kung") btnText = "樹中廟";
+                                else if (pid === "poi-amphawa") btnText = "安帕瓦水上市場";
+                                else if (pid === "poi-krungthong") btnText = "Krungthong Plaza";
+                                else if (pid === "poi-chatuchak") btnText = "洽圖洽市集";
+                                else if (pid === "poi-central-world") btnText = "Central World";
+                                else if (pid === "poi-tofu-skincare") btnText = "TOFU 美妝";
+                                else if (pid === "poi-big-c") btnText = "Big C Supercenter Ratchadamri";
+                        
                                 return (
                                   <button
                                     key={pid}
