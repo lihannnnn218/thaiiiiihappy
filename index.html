@@ -2634,7 +2634,7 @@
                             {pixelRegions[selectedPixelRegion].desc}
                           </p>
                           <div className="mt-2.5">
-                            <div className="text-[11px] font-bold text-slate-600 mb-1">點擊景點查看圖鑑百科：</div>
+                            <div className="text-[11px] font-black text-slate-600 mb-1.5">點擊景點查看圖鑑百科：</div>
                             <div className="flex flex-wrap gap-2">
                               {pixelRegions[selectedPixelRegion].pois.map(pid => {
                                 const p = ENCYCLOPEDIA_DATA.find(item => item.id === pid);
@@ -2666,9 +2666,9 @@
                                       setSelectedPoi(p);
                                       setActiveTab("encyclopedia");
                                     }}
-                                    className="rpg-btn w-auto h-9 bg-white text-[#0F172A] text-xs font-bold px-3 inline-flex items-center justify-center whitespace-nowrap leading-none"
+                                    className="rpg-btn w-auto h-8 bg-white text-[#0F172A] text-xs font-bold px-3 inline-flex items-center justify-center whitespace-nowrap leading-none"
                                   >
-                                    📍 {p.name.split(" ")[0]}
+                                    📍 {btnText}
                                   </button>
                                 );
                               })}
