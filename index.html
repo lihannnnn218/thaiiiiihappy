@@ -313,15 +313,6 @@
     ];
 
     const LUGGAGE_CATEGORIES = ["衣物與穿戴", "盥洗與保養", "隨身與證件", "3C 與攝影", "藥品與防護"];
-
-    const [emergencyInfo, setEmergencyInfo] = useState(() => {
-      try {
-        const saved = localStorage.getItem("thai_rpg_emergency_v1");
-        return saved ? JSON.parse(saved) : INITIAL_EMERGENCY;
-      } catch (e) {
-        return INITIAL_EMERGENCY;
-      }
-    });
     
 
     // 獨立景點百科資料 ( 17個核心地點，可跨日關聯 )
