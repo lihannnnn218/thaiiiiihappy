@@ -1789,6 +1789,33 @@
         } catch (e) {}
       }, [luggageList]);
 
+      const toggleLuggageItem = (id) => {
+        setLuggageList(prev =>
+          prev.map(item => (item.id === id ? { ...item, checked: !item.checked } : item))
+        );
+      };
+
+      const handleAddLuggageItem = (e) => {
+        e.preventDefault();
+        const trimmed = newLuggageName.trim();
+        if (!trimmed) return;
+        setLuggageList(prev => [
+          ...prev,
+          {
+            id: `lug-custom-${Date.now()}`,
+            category: newLuggageCategory,
+            name: trimmed,
+            checked: false,
+            custom: true
+          }
+        ]);
+        setNewLuggageName("");
+      };
+
+      const handleDeleteLuggageItem = (id) => {
+        setLuggageList(prev => prev.filter(item => item.id !== id));
+      };
+
       // 離線旅誌快照狀態（存於 localStorage）
       const [offlineMeta, setOfflineMeta] = useState(() => {
         try {
@@ -1810,6 +1837,10 @@
           completedIds,
           hotelInfo,
           flightsInfo,
+          emergencyInfo,
+          esimInfo,
+          insuranceInfo,
+          luggageList,
           activeTab,
           selectedDay
         };
@@ -1819,6 +1850,10 @@
           localStorage.setItem("thai_rpg_completed_v1", JSON.stringify(completedIds));
           localStorage.setItem("thai_rpg_hotel_v1", JSON.stringify(hotelInfo));
           localStorage.setItem("thai_rpg_flights_v1", JSON.stringify(flightsInfo));
+          localStorage.setItem("thai_rpg_emergency_v1", JSON.stringify(emergencyInfo));
+          localStorage.setItem("thai_rpg_esim_v1", JSON.stringify(esimInfo));
+          localStorage.setItem("thai_rpg_insurance_v1", JSON.stringify(insuranceInfo));
+          localStorage.setItem("thai_rpg_luggage_v1", JSON.stringify(luggageList));
           setOfflineMeta({ savedAt: now, expiresAt });
           triggerToast("📥 已建立本機離線旅誌快照！");
         } catch (e) {
@@ -1856,6 +1891,10 @@
           localStorage.setItem("thai_rpg_completed_v1", JSON.stringify(completedIds));
           localStorage.setItem("thai_rpg_hotel_v1", JSON.stringify(hotelInfo));
           localStorage.setItem("thai_rpg_flights_v1", JSON.stringify(flightsInfo));
+          localStorage.setItem("thai_rpg_emergency_v1", JSON.stringify(emergencyInfo));
+          localStorage.setItem("thai_rpg_esim_v1", JSON.stringify(esimInfo));
+          localStorage.setItem("thai_rpg_insurance_v1", JSON.stringify(insuranceInfo));
+          localStorage.setItem("thai_rpg_luggage_v1", JSON.stringify(luggageList));
           localStorage.setItem("thai_rpg_active_tab_v1", activeTab);
           localStorage.setItem("thai_rpg_selected_day_v1", String(selectedDay));
           localStorage.setItem("thai_rpg_last_saved_v1", nowText);
